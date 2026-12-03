@@ -30,14 +30,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
 
   useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem("cart_items");
-      if (savedCart) setCart(JSON.parse(savedCart));
-      const savedWishlist = localStorage.getItem("wishlist_items");
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-    } catch {
-      // ignore
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const savedCart = localStorage.getItem("cart_items");
+        if (savedCart) setCart(JSON.parse(savedCart));
+        const savedWishlist = localStorage.getItem("wishlist_items");
+        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+      } catch {
+        // ignore
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {

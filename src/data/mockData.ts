@@ -1,14 +1,20 @@
 export interface Product {
   id: string;
+  slug?: string;
+  sku?: string;
   name: string;
   price: number;
-  originalPrice?: number;
+  originalPrice?: number | null;
   discountPercent?: number;
   soldCount?: number;
   totalStock?: number;
+  sellableStock?: number;
   image: string;
   category?: string;
+  categorySlug?: string;
+  brand?: string | null;
   unit?: string;
+  isFlashSale?: boolean;
 }
 
 export interface Brand {

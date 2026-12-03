@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none">
+  <rect width="300" height="300" rx="24" fill="#F4F8FB"/>
+  <rect x="65" y="70" width="170" height="160" rx="16" fill="#E3F0F8" stroke="#1B7DAE" stroke-width="3"/>
+  <path d="M110 130C110 113.431 123.431 100 140 100H160C176.569 100 190 113.431 190 130V190H110V130Z" fill="#FFFFFF" stroke="#1B7DAE" stroke-width="3"/>
+  <circle cx="150" cy="145" r="18" fill="#1B7DAE" fill-opacity="0.15"/>
+  <path d="M142 145L148 151L160 139" stroke="#1B7DAE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="150" y="255" text-anchor="middle" fill="#1B7DAE" font-family="Arial, sans-serif" font-size="14" font-weight="bold">BÁCH HÓA NHƯ NGỌC</text>
+</svg>

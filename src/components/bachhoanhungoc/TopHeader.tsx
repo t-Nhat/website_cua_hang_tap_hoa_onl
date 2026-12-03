@@ -28,6 +28,20 @@ export function TopHeader() {
           >
             Hỗ trợ mua hàng
           </Link>
+          <Link
+            href="/san-pham-khuyen-mai"
+            className="hover:text-[#ff424e] text-[#ff424e] font-semibold transition-colors"
+            title="Flash Sale"
+          >
+            Flash Sale
+          </Link>
+          <Link
+            href="/admin"
+            className="hover:text-[#1b7dae] font-medium transition-colors"
+            title="Quản lý Kho & NSX-HSD"
+          >
+            Quản lý Kho (Admin)
+          </Link>
         </div>
 
         {/* Topbar Right */}
