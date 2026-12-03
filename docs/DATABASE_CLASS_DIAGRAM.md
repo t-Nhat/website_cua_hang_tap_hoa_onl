@@ -22,11 +22,10 @@ MSSQL_USER=sa
 MSSQL_PASSWORD=YourPassword
 ```
 
-Khởi tạo DB trên máy thành viên (nếu chưa có `GroceryStore`):
+Khởi tạo DB trên máy thành viên (chạy 1 file duy nhất):
 
 ```powershell
-sqlcmd -S localhost -E -C -i sql\01_GroceryStore_Full_SQLServer.sql
-sqlcmd -S localhost -E -C -i sql\02_Refresh_Demo_FlashSale_And_Images.sql
+sqlcmd -S localhost -E -C -i sql\DB_Bachhoaonline.sql
 ```
 
 ## 2. Sơ đồ quan hệ Thực thể (26 bảng SQL Server)
