@@ -10,16 +10,10 @@ import { Navbar } from "@/components/bachhoanhungoc/Navbar";
 import { Footer } from "@/components/bachhoanhungoc/Footer";
 import { FloatingWidgets } from "@/components/bachhoanhungoc/FloatingWidgets";
 import { MobileNav } from "@/components/bachhoanhungoc/MobileNav";
-import { useStore } from "@/context/StoreContext";
-import { errorMessage, storeRequest } from "@/lib/store/client";
 
 export default function LienHePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
-  const { content, session } = useStore();
-  const info = content?.contact;
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -27,18 +21,13 @@ export default function LienHePage() {
     message: "",
   });
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError("");
-    setSending(true);
-    try {
-      await storeRequest("/api/content", "POST", form);
-      setSubmitted(true);
-    } catch (error) {
-      setError(errorMessage(error));
-    } finally {
-      setSending(false);
-    }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setTimeout(() => {
+      setSubmitted(false);
+      setForm({ name: "", email: "", phone: "", message: "" });
+    }, 4000);
   };
 
   return (
@@ -85,7 +74,7 @@ export default function LienHePage() {
                     <div>
                       <strong>Địa chỉ:</strong>
                       <p className="text-gray-600 mt-0.5">
-                        {info?.address ?? "5/4C Lê Thị Hồng Gấm, Phường 6, TP. Mỹ Tho, Tiền Giang"}
+                        5/4C Lê Thị Hồng Gấm, Phường 6, TP. Mỹ Tho, Tiền Giang
                       </p>
                     </div>
                   </div>
@@ -97,8 +86,8 @@ export default function LienHePage() {
                     <div>
                       <strong>Hotline tư vấn:</strong>
                       <p className="mt-0.5">
-                        <a href={"tel:" + (info?.phone ?? "02733867999").replace(/[^+0-9]/g, "")} className="font-bold text-[#1b7dae] hover:underline">
-                          {info?.phone ?? "02733867999"}
+                        <a href="tel:02733867999" className="font-bold text-[#1b7dae] hover:underline">
+                          02733867999
                         </a>
                       </p>
                     </div>
@@ -111,8 +100,8 @@ export default function LienHePage() {
                     <div>
                       <strong>Email:</strong>
                       <p className="mt-0.5">
-                        <a href={"mailto:" + (info?.email ?? "bhnhungoctg@gmail.com")} className="text-gray-600 hover:text-[#1b7dae]">
-                          {info?.email ?? "bhnhungoctg@gmail.com"}
+                        <a href="mailto:bhnhungoctg@gmail.com" className="text-gray-600 hover:text-[#1b7dae]">
+                          bhnhungoctg@gmail.com
                         </a>
                       </p>
                     </div>
@@ -125,7 +114,7 @@ export default function LienHePage() {
                     <div>
                       <strong>Giờ làm việc:</strong>
                       <p className="text-gray-600 mt-0.5">
-                        {info?.hours ?? "7:30 - 18:00 (Từ Thứ 2 đến Chủ nhật, kể cả ngày Lễ)"}
+                        7:30 - 18:00 (Từ Thứ 2 đến Chủ nhật, kể cả ngày Lễ)
                       </p>
                     </div>
                   </div>
@@ -139,7 +128,7 @@ export default function LienHePage() {
                 </h3>
 
                 {submitted ? (
-                  <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex items-center gap-2.5 text-sm">
+                  <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex items-center gap-2.5 text-sm">
                     <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                     <span>
                       Cảm ơn bạn! Tin nhắn của bạn đã được gửi thành công. Chúng tôi sẽ phản hồi sớm nhất có thể.
@@ -147,7 +136,6 @@ export default function LienHePage() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-3.5 text-xs sm:text-sm">
-                    <fieldset disabled={session.status === "loading" || sending} className="min-w-0 space-y-3.5">
                     <div>
                       <label className="block font-medium text-gray-700 mb-1">
                         Họ và tên *
@@ -204,16 +192,13 @@ export default function LienHePage() {
                       />
                     </div>
 
-                    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
                     <button
                       type="submit"
-                      disabled={sending}
                       className="w-full py-3 bg-[#1b7dae] hover:bg-[#145d82] text-white font-bold rounded-xl text-sm transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{sending ? "ĐANG GỬI…" : "GỬI YÊU CẦU"}</span>
+                      <span>GỬI YÊU CẦU</span>
                     </button>
-                    </fieldset>
                   </form>
                 )}
               </div>
@@ -223,7 +208,7 @@ export default function LienHePage() {
             <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden h-[540px]">
               <iframe
                 title="Bản đồ Bách Hóa Tổng Hợp Như Ngọc"
-                src={info ? "https://www.google.com/maps?output=embed&q=" + encodeURIComponent(info.address) : "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7849.737248227801!2d106.3441248735846!3d10.352388224650374!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x310aaff4d89d240b%3A0x7232dfc6b97a94e8!2zQ8O0bmcgVHkgVG5oaCBCw6FjaCBIw7NhIFThu5VuZyBI4bujcCBOaMawIE5n4buNYw!5e0!3m2!1svi!2s!4v1666319315882!5m2!1svi!2s"}
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7849.737248227801!2d106.3441248735846!3d10.352388224650374!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x310aaff4d89d240b%3A0x7232dfc6b97a94e8!2zQ8O0bmcgVHkgVG5oaCBCw6FjaCBIw7NhIFThu5VuZyBI4bujcCBOaMawIE5n4buNYw!5e0!3m2!1svi!2s!4v1666319315882!5m2!1svi!2s"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

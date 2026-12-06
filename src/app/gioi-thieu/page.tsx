@@ -1,6 +1,5 @@
 "use client";
 
-import { ManagedInfoPage } from "@/components/bachhoanhungoc/ManagedInfoPage";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Clock, Award, ShieldCheck, HeartHandshake } from "lucide-react";
@@ -34,7 +33,7 @@ export default function GioiThieuPage() {
         </div>
 
         {/* Main Content */}
-        <ManagedInfoPage page="gioi-thieu" className="max-w-[1200px] mx-auto px-4 py-8 md:py-10">
+        <main className="max-w-[1200px] mx-auto px-4 py-8 md:py-10">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 md:p-10">
             <h1 className="text-2xl md:text-3xl font-extrabold text-[#1b7dae] mb-6 pb-4 border-b border-gray-100">
               Giới thiệu về Bách Hóa Tổng Hợp Như Ngọc
@@ -121,7 +120,7 @@ export default function GioiThieuPage() {
               </div>
             </div>
           </div>
-        </ManagedInfoPage>
+        </main>
 
         <Footer />
         <FloatingWidgets />

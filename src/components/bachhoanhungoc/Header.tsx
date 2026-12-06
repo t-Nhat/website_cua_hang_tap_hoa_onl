@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Search, Phone, User, ShoppingBag, Menu } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { useStore } from "@/context/StoreContext";
 
 const POPULAR_SEARCHES = [
   "Trái cây",
@@ -20,7 +19,6 @@ export function Header({ onToggleMobileMenu }: { onToggleMobileMenu?: () => void
   const [searchQuery, setSearchQuery] = useState("");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const { totalItems, setIsCartOpen } = useCart();
-  const { session } = useStore();
 
   return (
     <header className="bg-white sticky top-0 z-40 shadow-xs border-b border-gray-100">
@@ -36,7 +34,7 @@ export function Header({ onToggleMobileMenu }: { onToggleMobileMenu?: () => void
           </button>
 
           {/* Logo */}
-          <div className="min-w-0 lg:shrink-0">
+          <div className="shrink-0">
             <Link href="/" title="Bách Hóa Tổng Hợp Như Ngọc" className="block">
               <img
                 src="https://bizweb.dktcdn.net/100/468/279/themes/881366/assets/logo.png?1724383668661"
@@ -113,15 +111,13 @@ export function Header({ onToggleMobileMenu }: { onToggleMobileMenu?: () => void
               onMouseEnter={() => setAccountMenuOpen(true)}
               onMouseLeave={() => setAccountMenuOpen(false)}
             >
-              <button type="button" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(true)}
-                onKeyDown={(event) => { if (event.key === "Escape") setAccountMenuOpen(false); }}
-                className="flex items-center gap-2 text-gray-800 hover:text-[#1b7dae] transition-colors group py-1">
+              <button className="flex items-center gap-2 text-gray-800 hover:text-[#1b7dae] transition-colors group py-1">
                 <div className="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-700 group-hover:text-[#1b7dae] group-hover:bg-blue-50 transition-colors">
                   <User className="w-4 h-4" />
                 </div>
                 <div className="text-left hidden lg:block text-xs leading-tight">
-                  <span className="block max-w-28 truncate font-medium text-gray-800 group-hover:text-[#1b7dae]">
-                    {session.viewer?.name || "Tài khoản"}
+                  <span className="font-medium text-gray-800 group-hover:text-[#1b7dae]">
+                    Tài khoản
                   </span>
                 </div>
               </button>
@@ -129,13 +125,6 @@ export function Header({ onToggleMobileMenu }: { onToggleMobileMenu?: () => void
               {accountMenuOpen && (
                 <div className="absolute right-0 top-full pt-1 w-44 z-50">
                   <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2">
-                    {session.viewer ? (
-                      <>
-                        <Link href="/account" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Tài khoản của tôi</Link>
-                        {session.viewer.role === "Admin" && <Link href="/admin" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Quản trị cửa hàng</Link>}
-                      </>
-                    ) : (
-                      <>
                     <Link
                       href="/account/login"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#1b7dae] transition-colors"
@@ -148,8 +137,6 @@ export function Header({ onToggleMobileMenu }: { onToggleMobileMenu?: () => void
                     >
                       Đăng ký
                     </Link>
-                      </>
-                    )}
                   </div>
                 </div>
               )}

@@ -4,32 +4,24 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SLIDER_IMAGES } from "@/data/mockData";
-import { useStore } from "@/context/StoreContext";
 
 export function HeroSlider() {
   const [current, setCurrent] = useState(0);
-  const { content } = useStore();
-  const slides = content?.banners ?? SLIDER_IMAGES;
-  const slideCount = slides.length;
-  const visible = slideCount ? current % slideCount : 0;
 
   useEffect(() => {
-    if (slideCount < 2) return;
     const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slideCount);
+      setCurrent((prev) => (prev + 1) % SLIDER_IMAGES.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [slideCount]);
+  }, []);
 
   const prevSlide = () => {
-    setCurrent((visible + slideCount - 1) % slideCount);
+    setCurrent((prev) => (prev === 0 ? SLIDER_IMAGES.length - 1 : prev - 1));
   };
 
   const nextSlide = () => {
-    setCurrent((visible + 1) % slideCount);
+    setCurrent((prev) => (prev + 1) % SLIDER_IMAGES.length);
   };
-
-  if (!slideCount) return null;
 
   return (
     <section className="mt-3 sm:mt-4">
@@ -37,15 +29,14 @@ export function HeroSlider() {
         <div className="relative rounded-[15px] overflow-hidden group shadow-xs">
           {/* Slides */}
           <div className="relative aspect-[1920/651] w-full bg-gray-100">
-            {slides.map((slide, index) => (
+            {SLIDER_IMAGES.map((slide, index) => (
               <div
                 key={slide.id}
                 className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                  index === visible ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                  index === current ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                 }`}
-                aria-hidden={index !== visible}
               >
-                <Link href={slide.href} tabIndex={index === visible ? 0 : -1} className="block w-full h-full">
+                <Link href={slide.href} className="block w-full h-full">
                   <img
                     src={slide.image}
                     alt={slide.title}
@@ -56,7 +47,7 @@ export function HeroSlider() {
             ))}
           </div>
 
-          {slideCount > 1 && <>
+          {/* Navigation Buttons */}
           <button
             onClick={prevSlide}
             aria-label="Slide trước"
@@ -74,20 +65,19 @@ export function HeroSlider() {
 
           {/* Pagination Indicators */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center space-x-2">
-            {slides.map((_, index) => (
+            {SLIDER_IMAGES.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrent(index)}
                 aria-label={`Đi tới slide ${index + 1}`}
                 className={`h-1.5 transition-all duration-300 rounded-full ${
-                  index === visible
+                  index === current
                     ? "w-7 bg-[#1b7dae]"
                     : "w-2 bg-gray-400/80 hover:bg-gray-600"
                 }`}
               />
             ))}
           </div>
-          </>}
         </div>
       </div>
     </section>
