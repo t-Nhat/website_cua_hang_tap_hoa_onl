@@ -1,7 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { Product } from "@/data/mockData";
+import React, { createContext, useContext, useState } from "react";
+import type { Product } from "@/data/mockData";
+import { useStoredList } from "@/hooks/useStoredList";
+import { useStore } from "@/context/StoreContext";
 
 export interface CartItem {
   product: Product;
@@ -24,37 +26,17 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function isCartItem(value: unknown): value is CartItem {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<CartItem>;
+  return typeof item.quantity === "number" && Number.isFinite(item.quantity) && item.quantity > 0
+    && typeof item.product?.id === "string" && typeof item.product.price === "number";
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useStoredList("cart_items", isCartItem);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [wishlist, setWishlist] = useState<string[]>([]);
-
-  useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem("cart_items");
-      if (savedCart) setCart(JSON.parse(savedCart));
-      const savedWishlist = localStorage.getItem("wishlist_items");
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("cart_items", JSON.stringify(cart));
-    } catch {
-      // ignore
-    }
-  }, [cart]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("wishlist_items", JSON.stringify(wishlist));
-    } catch {
-      // ignore
-    }
-  }, [wishlist]);
+  const { favorites: wishlist, toggleFavorite: toggleWishlist } = useStore();
 
   const addToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {
@@ -84,14 +66,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       prev.map((item) =>
         item.product.id === productId ? { ...item, quantity } : item
       )
-    );
-  };
-
-  const toggleWishlist = (productId: string) => {
-    setWishlist((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId]
     );
   };
 

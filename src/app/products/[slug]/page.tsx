@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import {
   ChevronRight,
   Phone,
@@ -22,7 +22,9 @@ import { Navbar } from "@/components/bachhoanhungoc/Navbar";
 import { Footer } from "@/components/bachhoanhungoc/Footer";
 import { FloatingWidgets } from "@/components/bachhoanhungoc/FloatingWidgets";
 import { MobileNav } from "@/components/bachhoanhungoc/MobileNav";
-import { FLASH_SALE_PRODUCTS, NOODLE_PRODUCTS, Product } from "@/data/mockData";
+import { NOODLE_PRODUCTS, Product } from "@/data/mockData";
+import { useStore } from "@/context/StoreContext";
+import { demoDetailProduct, demoProductSlug } from "@/lib/store/storefront-products";
 
 export default function ProductDetailPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -45,22 +47,24 @@ function ProductDetailContent({
   setMobileMenuOpen: (open: boolean) => void;
 }) {
   const params = useParams();
-  const slug = params?.slug as string;
+  const pathname = usePathname();
+  const slug = pathname === `/${demoProductSlug}` ? demoProductSlug : params?.slug;
   const { addToCart, toggleWishlist, wishlist } = useCart();
+  const { recordView, activityError, session } = useStore();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedUnit, setSelectedUnit] = useState<"goi" | "thung">("goi");
   const [added, setAdded] = useState(false);
 
-  // Sample active product
+  useEffect(() => {
+    if (slug === demoProductSlug) recordView(demoDetailProduct.id);
+  }, [slug, recordView]);
+
   const product: Product = {
-    id: "sp-hao-hao",
-    name: "Mì Hảo Hảo tôm chua cay gói 75g",
+    ...demoDetailProduct,
     price: selectedUnit === "goi" ? 5000 : 145000,
     originalPrice: selectedUnit === "goi" ? 5500 : 155000,
     discountPercent: 10,
-    image:
-      "https://bizweb.dktcdn.net/thumb/large/100/468/279/products/mi-hao-hao-vi-tom-chua-cay-goi-75g-202110110919568290-jfif-1667463961664.jpg?v=1667525958653",
   };
 
   const isFavorited = wishlist.includes(product.id);
@@ -237,7 +241,9 @@ function ProductDetailContent({
               </button>
 
               <button
-                onClick={() => toggleWishlist(product.id)}
+                onClick={() => slug === demoProductSlug && toggleWishlist(product.id)}
+                aria-pressed={isFavorited}
+                disabled={slug !== demoProductSlug || session.status !== "ready"}
                 className={`px-4 py-3.5 border rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-colors cursor-pointer ${
                   isFavorited
                     ? "border-rose-300 bg-rose-50 text-rose-600"
@@ -247,6 +253,7 @@ function ProductDetailContent({
                 <Heart className={`w-4 h-4 ${isFavorited ? "fill-rose-500" : ""}`} />
                 <span>{isFavorited ? "Đã thích" : "Yêu thích"}</span>
               </button>
+              {activityError && <p role="alert" className="text-sm text-red-700">{activityError}</p>}
             </div>
 
             {/* Hot Call Support */}

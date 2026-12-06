@@ -1,5 +1,6 @@
 "use client";
 
+import { ManagedInfoPage } from "@/components/bachhoanhungoc/ManagedInfoPage";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, ClipboardCheck, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -32,7 +33,7 @@ export default function ChinhSachKiemHangPage() {
           </div>
         </div>
 
-        <main className="max-w-[1200px] mx-auto px-4 py-8 md:py-10">
+        <ManagedInfoPage page="chinh-sach-kiem-hang" className="max-w-[1200px] mx-auto px-4 py-8 md:py-10">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 md:p-10 space-y-6 text-sm sm:text-base text-gray-700 leading-relaxed">
             <div className="border-b border-gray-100 pb-4">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1b7dae] flex items-center gap-2">
@@ -86,7 +87,7 @@ export default function ChinhSachKiemHangPage() {
               </div>
             </div>
           </div>
-        </main>
+        </ManagedInfoPage>
 
         <Footer />
         <FloatingWidgets />

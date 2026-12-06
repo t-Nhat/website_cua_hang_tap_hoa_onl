@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, UserPlus, Lock, Mail, User, Phone, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { CartProvider } from "@/context/CartContext";
 import { TopHeader } from "@/components/bachhoanhungoc/TopHeader";
 import { Header } from "@/components/bachhoanhungoc/Header";
@@ -10,8 +11,12 @@ import { Navbar } from "@/components/bachhoanhungoc/Navbar";
 import { Footer } from "@/components/bachhoanhungoc/Footer";
 import { FloatingWidgets } from "@/components/bachhoanhungoc/FloatingWidgets";
 import { MobileNav } from "@/components/bachhoanhungoc/MobileNav";
+import { errorMessage, storeRequest } from "@/lib/store/client";
+import { useStore } from "@/context/StoreContext";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { session } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lastName, setLastName] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -20,16 +25,56 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
+  const [challengeId, setChallengeId] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirmPassword) {
-      alert("Mật khẩu xác nhận không khớp!");
+    setError("");
+    setNotice("");
+    if (!challengeId && password !== confirmPassword) {
+      setError("Mật khẩu xác nhận không khớp.");
       return;
     }
-    alert(`Đăng ký tài khoản thành công cho: ${firstName} ${lastName}`);
+    setBusy(true);
+    try {
+      if (challengeId) {
+        await storeRequest("/api/auth/verify", "POST", { challengeId, code });
+        router.replace("/account/login?verified=1");
+      } else {
+        const result = await storeRequest<{ challengeId: string }>("/api/auth/register", "POST", {
+          name: [lastName.trim(), firstName.trim()].join(" "), phone, email, password, agreed,
+        });
+        setChallengeId(result.challengeId);
+        setPassword("");
+        setConfirmPassword("");
+        setNotice("Mã xác thực đã được gửi qua email.");
+      }
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
   };
+
+  async function resend() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await storeRequest("/api/auth/resend", "POST", { challengeId });
+      setCode("");
+      setNotice("Mã xác thực mới đã được gửi qua email.");
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <CartProvider>
@@ -64,6 +109,23 @@ export default function RegisterPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
+              <fieldset disabled={session.status === "loading" || busy} className="min-w-0 space-y-4">
+              {challengeId ? (
+                <>
+                  <p>Nhập mã xác thực đã gửi đến <strong>{email}</strong>.</p>
+                  <label className="block font-medium text-gray-700">
+                    Mã xác thực
+                    <input value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code"
+                      pattern="[0-9]{6}" maxLength={6} required className="mt-1 w-full rounded-xl border border-gray-200 p-2.5" />
+                  </label>
+                  <div className="flex flex-wrap gap-4">
+                    <button type="button" onClick={resend} disabled={busy} className="font-semibold text-[#1b7dae]">Gửi lại mã</button>
+                    <button type="button" disabled={busy} onClick={() => { setChallengeId(""); setCode(""); setError(""); setNotice(""); }}
+                      className="font-semibold text-gray-700">Đổi email</button>
+                  </div>
+                </>
+              ) : (
+                <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-medium text-gray-700 mb-1">
@@ -142,8 +204,9 @@ export default function RegisterPage() {
                   <input
                     type={showPassword ? "text" : "password"}
                     required
-                    minLength={6}
-                    placeholder="Mật khẩu tối thiểu 6 ký tự"
+                    minLength={8}
+                    autoComplete="new-password"
+                    placeholder="Mật khẩu tối thiểu 8 ký tự"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-9 pr-10 py-2.5 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1b7dae] text-gray-800"
@@ -193,14 +256,20 @@ export default function RegisterPage() {
                   và điều khoản dịch vụ của Bách Hóa Như Ngọc.
                 </label>
               </div>
+                </>
+              )}
 
+              {notice && <p role="status" className="text-green-700">{notice}</p>}
+              {error && <p role="alert" className="text-red-700">{error}</p>}
               <button
                 type="submit"
+                disabled={busy}
                 className="w-full py-3 bg-[#1b7dae] hover:bg-[#145d82] text-white font-bold rounded-xl text-sm transition-colors shadow-xs cursor-pointer mt-2 flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
-                ĐĂNG KÝ NGAY
+                {busy ? "Đang xử lý…" : challengeId ? "XÁC THỰC TÀI KHOẢN" : "ĐĂNG KÝ NGAY"}
               </button>
+              </fieldset>
             </form>
 
             <div className="mt-6 pt-6 border-t border-gray-100 text-center text-xs text-gray-500">

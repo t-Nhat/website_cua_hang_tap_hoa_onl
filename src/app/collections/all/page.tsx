@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { ChevronRight, ShoppingCart, Filter, ArrowUpDown } from "lucide-react";
+import { ChevronRight, ShoppingCart, Filter, ArrowUpDown, Heart } from "lucide-react";
 import { CartProvider, useCart } from "@/context/CartContext";
 import { TopHeader } from "@/components/bachhoanhungoc/TopHeader";
 import { Header } from "@/components/bachhoanhungoc/Header";
@@ -10,7 +10,8 @@ import { Navbar } from "@/components/bachhoanhungoc/Navbar";
 import { Footer } from "@/components/bachhoanhungoc/Footer";
 import { FloatingWidgets } from "@/components/bachhoanhungoc/FloatingWidgets";
 import { MobileNav } from "@/components/bachhoanhungoc/MobileNav";
-import { CATALOG_PRODUCTS, MEGA_MENU_CATEGORIES, Product } from "@/data/mockData";
+import { CATALOG_PRODUCTS, MEGA_MENU_CATEGORIES } from "@/data/mockData";
+import { useStore } from "@/context/StoreContext";
 
 export default function CollectionsAllPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -32,7 +33,8 @@ function CollectionsAllContent({
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (open: boolean) => void;
 }) {
-  const { addToCart } = useCart();
+  const { addToCart, toggleWishlist, wishlist } = useCart();
+  const { activityError, session } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
@@ -241,6 +243,7 @@ function CollectionsAllContent({
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {activityError && <p role="alert" className="col-span-full text-sm text-red-700">{activityError}</p>}
                 {filteredProducts.map((prod) => (
                   <div
                     key={prod.id}
@@ -252,6 +255,11 @@ function CollectionsAllContent({
                         alt={prod.name}
                         className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                       />
+                      <button type="button" onClick={() => toggleWishlist(prod.id)} disabled={session.status !== "ready"}
+                        aria-label={`Yêu thích: ${prod.name}`} aria-pressed={wishlist.includes(prod.id)}
+                        className="absolute right-2 top-2 rounded-full bg-white p-2 text-rose-600 shadow-sm disabled:opacity-50">
+                        <Heart className={`h-4 w-4 ${wishlist.includes(prod.id) ? "fill-current" : ""}`} />
+                      </button>
                     </div>
 
                     <div className="space-y-2 flex-1 flex flex-col justify-between">

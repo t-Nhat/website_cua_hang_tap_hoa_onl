@@ -10,7 +10,8 @@ import { Navbar } from "@/components/bachhoanhungoc/Navbar";
 import { Footer } from "@/components/bachhoanhungoc/Footer";
 import { FloatingWidgets } from "@/components/bachhoanhungoc/FloatingWidgets";
 import { MobileNav } from "@/components/bachhoanhungoc/MobileNav";
-import { CATALOG_PRODUCTS, FLASH_SALE_PRODUCTS, NOODLE_PRODUCTS, Product } from "@/data/mockData";
+import { useStore } from "@/context/StoreContext";
+import { productHref } from "@/lib/store/storefront-products";
 
 export default function WishlistPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -34,14 +35,8 @@ function WishlistContent({
 }) {
   const { wishlist, toggleWishlist, addToCart } = useCart();
 
-  // Aggregate all products to look up
-  const allProducts: Product[] = [
-    ...FLASH_SALE_PRODUCTS,
-    ...NOODLE_PRODUCTS,
-    ...CATALOG_PRODUCTS,
-  ];
-
-  const favoriteProducts = allProducts.filter((p) => wishlist.includes(p.id));
+  const { products, activityError } = useStore();
+  const favoriteProducts = wishlist.flatMap((id) => products.find((product) => product.id === id) ?? []);
 
   const formatPrice = (price: number) =>
     new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" })
@@ -77,6 +72,7 @@ function WishlistContent({
           </p>
         </div>
 
+        {activityError && <p role="alert" className="my-3 text-sm text-red-700">{activityError}</p>}
         {favoriteProducts.length === 0 ? (
           <div className="bg-[#fbfcfd] border border-gray-100 rounded-2xl p-12 text-center max-w-lg mx-auto space-y-4">
             <div className="w-16 h-16 rounded-full bg-rose-50 text-rose-400 flex items-center justify-center mx-auto">
@@ -122,7 +118,7 @@ function WishlistContent({
 
                 <div className="space-y-2 flex-1 flex flex-col justify-between">
                   <h4 className="text-xs sm:text-sm font-medium text-gray-800 line-clamp-2 hover:text-[#1b7dae] transition-colors leading-snug">
-                    {p.name}
+                    <Link href={productHref(p)}>{p.name}</Link>
                   </h4>
                   <div className="text-sm font-bold text-[#df4c00]">
                     {formatPrice(p.price)}

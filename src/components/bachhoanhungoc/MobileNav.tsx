@@ -152,6 +152,10 @@ export function MobileNav({
                 </div>
               </div>
 
+              <Link href="/san-pham-da-xem" onClick={() => setIsMobileMenuOpen(false)}
+                className="block py-2 font-medium text-gray-800 border-b border-gray-100 hover:text-[#1b7dae]">
+                Sản phẩm đã xem
+              </Link>
               <Link
                 href="/tin-tuc"
                 onClick={() => setIsMobileMenuOpen(false)}
